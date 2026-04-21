@@ -7,6 +7,7 @@ import Toybox.Time;
 
 class ArcsView extends WatchUi.WatchFace {
     
+    private const diameters = [115, 100, 85, 70, 55]; 
     private var isSleep = true; 
 
     function initialize() {
@@ -55,14 +56,14 @@ class ArcsView extends WatchUi.WatchFace {
         dc.setAntiAlias(true); 
 
 
-        drawProgressArc(dc, centerX, centerY, 120, year_progress, Graphics.COLOR_RED);
-        drawProgressArc(dc, centerX, centerY, 105, month_progress, Graphics.COLOR_ORANGE);
-        drawProgressArc(dc, centerX, centerY, 90, day_progress, Graphics.COLOR_YELLOW);
-        drawProgressArc(dc, centerX, centerY, 75, hour_progress, Graphics.COLOR_GREEN);
+        drawProgressArc(dc, centerX, centerY, diameters[0], year_progress, Graphics.COLOR_RED);
+        drawProgressArc(dc, centerX, centerY, diameters[1], month_progress, Graphics.COLOR_ORANGE);
+        drawProgressArc(dc, centerX, centerY, diameters[2], day_progress, Graphics.COLOR_YELLOW);
+        drawProgressArc(dc, centerX, centerY, diameters[3], hour_progress, Graphics.COLOR_GREEN);
         
         if (!isSleep) {
             var minute_progress = now_info.sec.toFloat() / 60.0;
-            drawProgressArc(dc, centerX, centerY, 60, minute_progress, Graphics.COLOR_BLUE);
+            drawProgressArc(dc, centerX, centerY, diameters[4], minute_progress, Graphics.COLOR_BLUE);
         }
 
     }
