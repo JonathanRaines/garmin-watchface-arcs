@@ -8,6 +8,7 @@ import Toybox.Time;
 class ArcsView extends WatchUi.WatchFace {
     
     private const diameters = [115, 100, 85, 70, 55]; 
+    private const penWidth = 10;
     private var isSleep = true; 
 
     function initialize() {
@@ -52,7 +53,7 @@ class ArcsView extends WatchUi.WatchFace {
 
         var centerX = dc.getWidth() / 2;
         var centerY = dc.getHeight() / 2;
-        dc.setPenWidth(10);
+        dc.setPenWidth(penWidth);
         dc.setAntiAlias(true); 
 
 
