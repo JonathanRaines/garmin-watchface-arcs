@@ -18,8 +18,6 @@ class ArcsView extends WatchUi.WatchFace {
 
     // Load your resources here
     function onLayout(dc as Dc) as Void {
-        // setLayout(Rez.Layouts.WatchFace(dc));
-
     }
 
     // Called when this View is brought to the foreground. Restore
@@ -35,7 +33,6 @@ class ArcsView extends WatchUi.WatchFace {
         dc.clear();
 
         // Get and show the current time
-        // var clockTime = System.getClockTime();
         var now = Time.now() as Time.Moment; 
         var now_info = Gregorian.info(now, Time.FORMAT_SHORT) as Gregorian.Info;
         var year_start = Gregorian.moment({:year => now_info.year, :month => 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
@@ -44,14 +41,14 @@ class ArcsView extends WatchUi.WatchFace {
         var month_start = Gregorian.moment({:year => now_info.year, :month => now_info.month, :day => 1, :hour => 0, :min => 0, :sec => 0});
         var month_end = Gregorian.moment({:year => now_info.year, :month => now_info.month + 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
         var month_progress = now.subtract(month_start).value().toFloat() / month_end.subtract(month_start).value().toFloat();
-        var day_start = Gregorian.moment({:year => now_info.year, :month => now_info.month, :day => now_info.day, :hour => 0, :min => 0, :sec => 0});
-        var day_end = Gregorian.moment({:year => now_info.year, :month => now_info.month, :day => now_info.day + 1, :hour => 0, :min => 0, :sec => 0});
-        var day_progress = now.subtract(day_start).value().toFloat() / day_end.subtract(day_start).value().toFloat();
-        var hour_start = Gregorian.moment({:year => now_info.year, :month => now_info.month, :day => now_info.day, :hour => now_info.hour, :min => 0, :sec => 0});
-        var hour_end = Gregorian.moment({:year => now_info.year, :month => now_info.month, :day => now_info.day, :hour => now_info.hour + 1, :min => 0, :sec => 0});
-        var hour_progress = now.subtract(hour_start).value().toFloat() / hour_end.subtract(hour_start).value().toFloat();
+        var clockTime = System.getClockTime();
+        var day_progress = 2 * (clockTime.hour * Gregorian.SECONDS_PER_HOUR + clockTime.min * Gregorian.SECONDS_PER_MINUTE + clockTime.sec).toFloat() / Gregorian.SECONDS_PER_DAY.toFloat();
+        if (day_progress >= 1.0) {
+            day_progress -= 1.0; // TODO: quick fix for 12 h hour hand.
+        }
+        var hour_progress = (clockTime.min * Gregorian.SECONDS_PER_MINUTE + clockTime.sec).toFloat() / Gregorian.SECONDS_PER_HOUR.toFloat();
 
-        var centerX = dc.getWidth() / 2;
+        var centerX = dc.getWidth() / 2;    
         var centerY = dc.getHeight() / 2;
         dc.setPenWidth(penWidth);
         dc.setAntiAlias(true); 
@@ -63,7 +60,7 @@ class ArcsView extends WatchUi.WatchFace {
         drawProgressArc(dc, centerX, centerY, diameters[3], hour_progress, Graphics.COLOR_GREEN);
         
         if (!isSleep) {
-            var minute_progress = now_info.sec.toFloat() / 60.0;
+            var minute_progress = now_info.sec.toFloat() / Gregorian.SECONDS_PER_MINUTE.toFloat();
             drawProgressArc(dc, centerX, centerY, diameters[4], minute_progress, Graphics.COLOR_BLUE);
         }
 
