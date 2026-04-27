@@ -10,8 +10,10 @@ import Toybox.Weather;
 class ArcsView extends WatchUi.WatchFace {
     
     private const ARC_WIDTHS = [10, 10, 20, 10, 10];
+    private const SUNLIGHT_WIDTH = 10;
     private const GAP = 5;
     private const SECONDS_PER_HALF_DAY = Gregorian.SECONDS_PER_DAY / 2;
+    private const DARKER_YELLOW = 0x333300;
     private var centerX = null;
     private var centerY = null;
     private var diameters as Array<Number> =  new Array<Number>[5]; // Must match the size of ARC_WIDTHS
@@ -23,8 +25,8 @@ class ArcsView extends WatchUi.WatchFace {
     private var monthStart = null;
     private var monthEnd = null;
     private var cachedDay = null;
-    private var cachedSunriseInfo = null;
-    private var cachedSunsetInfo = null;
+    private var cachedSunriseInfo = Gregorian.info(Gregorian.moment({:hour => 6, :min => 0, :sec => 0}), Time.FORMAT_SHORT); // Default sunrise time
+    private var cachedSunsetInfo = Gregorian.info(Gregorian.moment({:hour => 18, :min => 0, :sec => 0}), Time.FORMAT_SHORT); // Default sunset time
 
     function initialize() {
         WatchFace.initialize();
@@ -84,12 +86,12 @@ class ArcsView extends WatchUi.WatchFace {
         if (isAM) {
             if (cachedSunriseInfo != null) {
                 var sunrise_progress = (cachedSunriseInfo.hour % 12 * Gregorian.SECONDS_PER_HOUR + cachedSunriseInfo.min * Gregorian.SECONDS_PER_MINUTE + cachedSunriseInfo.sec).toFloat() / SECONDS_PER_HALF_DAY.toFloat();
-                drawProgressArc(dc, centerX, centerY, diameters[2], ARC_WIDTHS[2], 0, sunrise_progress, Graphics.COLOR_DK_GRAY);
+                drawProgressArc(dc, centerX, centerY, diameters[2], SUNLIGHT_WIDTH, 0, sunrise_progress, DARKER_YELLOW);
             } 
         } else {
             if (cachedSunsetInfo != null) {
                 var sunsetProgress = (cachedSunsetInfo.hour % 12 * Gregorian.SECONDS_PER_HOUR + cachedSunsetInfo.min * Gregorian.SECONDS_PER_MINUTE + cachedSunsetInfo.sec).toFloat() / SECONDS_PER_HALF_DAY.toFloat();
-                drawProgressArc(dc, centerX, centerY, diameters[2], ARC_WIDTHS[2], 0, sunsetProgress, Graphics.COLOR_DK_GRAY);
+                drawProgressArc(dc, centerX, centerY, diameters[2], SUNLIGHT_WIDTH, 0, sunsetProgress, DARKER_YELLOW);
             }
         }
         var hourProgress = (clockTime.min * Gregorian.SECONDS_PER_MINUTE + clockTime.sec).toFloat() / Gregorian.SECONDS_PER_HOUR.toFloat();
