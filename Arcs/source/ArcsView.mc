@@ -9,12 +9,13 @@ import Toybox.Weather;
 
 class ArcsView extends WatchUi.WatchFace {
     
-    private const DIAMETERS = [115, 100, 85, 70, 55]; 
+    private const ARC_WIDTHS = [10, 10, 20, 10, 10];
+    private const GAP = 5;
     private const SECONDS_PER_HALF_DAY = Gregorian.SECONDS_PER_DAY / 2;
-    private const PEN_WIDTH = 10;
     private var centerX = null;
     private var centerY = null;
-    private var isSleep = true; 
+    private var diameters as Array<Number> =  new Array<Number>[5]; // Must match the size of ARC_WIDTHS
+    private var isSleep = false;    
     private var cachedYear = null;
     private var yearStart = null;
     private var yearEnd = null;
@@ -33,8 +34,17 @@ class ArcsView extends WatchUi.WatchFace {
     function onLayout(dc as Dc) as Void {
             centerX = dc.getWidth() / 2;    
             centerY = dc.getHeight() / 2;
-            dc.setPenWidth(PEN_WIDTH);
+            diameters = setDiameters(centerX, ARC_WIDTHS, GAP);
             dc.setAntiAlias(true); 
+    }
+
+    function setDiameters(screenHalfWidth as Number, widths as Array<Number>, gap as Number) as Array<Number> {
+        var _diameters = new Array<Number>[widths.size()];
+        _diameters[0] = screenHalfWidth - gap - widths[0] / 2;
+        for (var i = 1; i < widths.size(); i++) {
+            _diameters[i] = _diameters[i - 1] - (widths[i] + widths[i - 1]) / 2 - gap;
+        }
+        return _diameters;
     }
 
     // Called when this View is brought to the foreground. Restore
@@ -74,25 +84,25 @@ class ArcsView extends WatchUi.WatchFace {
         if (isAM) {
             if (cachedSunriseInfo != null) {
                 var sunrise_progress = (cachedSunriseInfo.hour % 12 * Gregorian.SECONDS_PER_HOUR + cachedSunriseInfo.min * Gregorian.SECONDS_PER_MINUTE + cachedSunriseInfo.sec).toFloat() / SECONDS_PER_HALF_DAY.toFloat();
-                drawProgressArc(dc, centerX, centerY, DIAMETERS[2], sunrise_progress, 1.0, Graphics.COLOR_DK_GRAY);
+                drawProgressArc(dc, centerX, centerY, diameters[2], ARC_WIDTHS[2], 0, sunrise_progress, Graphics.COLOR_DK_GRAY);
             } 
         } else {
             if (cachedSunsetInfo != null) {
                 var sunsetProgress = (cachedSunsetInfo.hour % 12 * Gregorian.SECONDS_PER_HOUR + cachedSunsetInfo.min * Gregorian.SECONDS_PER_MINUTE + cachedSunsetInfo.sec).toFloat() / SECONDS_PER_HALF_DAY.toFloat();
-                drawProgressArc(dc, centerX, centerY, DIAMETERS[2], 0, sunsetProgress, Graphics.COLOR_DK_GRAY);
+                drawProgressArc(dc, centerX, centerY, diameters[2], ARC_WIDTHS[2], 0, sunsetProgress, Graphics.COLOR_DK_GRAY);
             }
         }
         var hourProgress = (clockTime.min * Gregorian.SECONDS_PER_MINUTE + clockTime.sec).toFloat() / Gregorian.SECONDS_PER_HOUR.toFloat();
 
-        drawProgressArc(dc, centerX, centerY, DIAMETERS[0], 0, yearProgress, Graphics.COLOR_RED);
-        drawProgressArc(dc, centerX, centerY, DIAMETERS[1], 0, monthProgress, Graphics.COLOR_ORANGE);
-        drawProgressArc(dc, centerX, centerY, DIAMETERS[2], 0, halfDayProgress, Graphics.COLOR_YELLOW);
-        drawProgressArc(dc, centerX, centerY, DIAMETERS[3], 0, hourProgress, Graphics.COLOR_GREEN);
+        drawProgressArc(dc, centerX, centerY, diameters[0], ARC_WIDTHS[0], 0, yearProgress, Graphics.COLOR_RED);
+        drawProgressArc(dc, centerX, centerY, diameters[1], ARC_WIDTHS[1], 0, monthProgress, Graphics.COLOR_ORANGE);
+        drawProgressArc(dc, centerX, centerY, diameters[2], ARC_WIDTHS[2], 0, halfDayProgress, Graphics.COLOR_YELLOW);
+        drawProgressArc(dc, centerX, centerY, diameters[3], ARC_WIDTHS[3], 0, hourProgress, Graphics.COLOR_GREEN);
 
         
         if (!isSleep) {
             var minuteProgress = nowInfo.sec.toFloat() / Gregorian.SECONDS_PER_MINUTE.toFloat();
-            drawProgressArc(dc, centerX, centerY, DIAMETERS[4], 0, minuteProgress, Graphics.COLOR_BLUE);
+            drawProgressArc(dc, centerX, centerY, diameters[4], ARC_WIDTHS[4], 0, minuteProgress, Graphics.COLOR_BLUE);
         }
 
     }
@@ -149,7 +159,7 @@ class ArcsView extends WatchUi.WatchFace {
         }
     }
 
-    function drawProgressArc(dc, x, y, radius, start, end, color) {
+    function drawProgressArc(dc, x, y, radius, width, start, end, color) {
         // 90 degrees is 12 o'clock in Garmin's coordinate system
         var startAngle = 90 - (start * 360);
         if (startAngle < 0) {
@@ -162,6 +172,7 @@ class ArcsView extends WatchUi.WatchFace {
 
         // Draw the arc
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(width);
         dc.drawArc(x, y, radius, Graphics.ARC_CLOCKWISE, startAngle, endAngle);
     }
 
