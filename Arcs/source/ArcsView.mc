@@ -9,11 +9,11 @@ import Toybox.Weather;
 
 class ArcsView extends WatchUi.WatchFace {
     
-    private const ARC_WIDTHS as Array<Number> = [10, 10, 20, 10, 10];
-    private const SUNLIGHT_WIDTH as Number = 10;
+    private const ARC_WIDTHS as Array<Number> = [4, 10, 20, 10, 10];
+    private const ARC_COLORS as Array<Number> = [Graphics.COLOR_BLUE, Graphics.COLOR_GREEN, Graphics.COLOR_YELLOW, Graphics.COLOR_ORANGE, Graphics.COLOR_RED];
+    private const SUNLIGHT_WIDTH as Number = 2;
     private const GAP as Number = 5;
     private const SECONDS_PER_HALF_DAY as Number = Gregorian.SECONDS_PER_DAY / 2;
-    // private const DARKER_YELLOW as Number = Graphics.COLOR_YELLOW;
     private const DARKER_YELLOW as Number = 0x333300;
     private var centerX as Number or Null = null;
     private var centerY as Number or Null = null;
@@ -42,6 +42,7 @@ class ArcsView extends WatchUi.WatchFace {
         // For debugging:
         // cachedSunsetInfo = Gregorian.info(Gregorian.moment({:hour => 18, :min => 0, :sec => 0}), Time.FORMAT_SHORT);
         // cachedSunriseInfo = Gregorian.info(Gregorian.moment({:hour => 6, :min => 0, :sec => 0}), Time.FORMAT_SHORT);
+        // isSleep = false;    
     }
 
     function setDiameters(screenHalfWidth as Number, widths as Array<Number>, gap as Number) as Array<Number> {
@@ -99,16 +100,16 @@ class ArcsView extends WatchUi.WatchFace {
         }
         var hourProgress = (clockTime.min * Gregorian.SECONDS_PER_MINUTE + clockTime.sec).toFloat() / Gregorian.SECONDS_PER_HOUR.toFloat();
 
-        drawProgressArc(dc, centerX, centerY, diameters[0], ARC_WIDTHS[0], 0, yearProgress, Graphics.COLOR_RED);
-        drawProgressArc(dc, centerX, centerY, diameters[1], ARC_WIDTHS[1], 0, monthProgress, Graphics.COLOR_ORANGE);
-        drawProgressArc(dc, centerX, centerY, diameters[2], ARC_WIDTHS[2], 0, halfDayProgress, Graphics.COLOR_YELLOW);
-        drawProgressArc(dc, centerX, centerY, diameters[3], ARC_WIDTHS[3], 0, hourProgress, Graphics.COLOR_GREEN);
-
-        
         if (!isSleep) {
             var minuteProgress = nowInfo.sec.toFloat() / Gregorian.SECONDS_PER_MINUTE.toFloat();
-            drawProgressArc(dc, centerX, centerY, diameters[4], ARC_WIDTHS[4], 0, minuteProgress, Graphics.COLOR_BLUE);
+            drawProgressArc(dc, centerX, centerY, diameters[0], ARC_WIDTHS[0], 0, minuteProgress, ARC_COLORS[0]);
         }
+
+        drawProgressArc(dc, centerX, centerY, diameters[1], ARC_WIDTHS[1], 0, hourProgress, ARC_COLORS[1]);
+        drawProgressArc(dc, centerX, centerY, diameters[2], ARC_WIDTHS[2], 0, halfDayProgress, ARC_COLORS[2]);
+        drawProgressArc(dc, centerX, centerY, diameters[3], ARC_WIDTHS[3], 0, monthProgress, ARC_COLORS[3]);
+        drawProgressArc(dc, centerX, centerY, diameters[4], ARC_WIDTHS[4], 0, yearProgress, ARC_COLORS[4]);
+        
 
     }
 
