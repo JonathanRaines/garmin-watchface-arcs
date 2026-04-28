@@ -9,24 +9,25 @@ import Toybox.Weather;
 
 class ArcsView extends WatchUi.WatchFace {
     
-    private const ARC_WIDTHS = [10, 10, 20, 10, 10];
-    private const SUNLIGHT_WIDTH = 10;
-    private const GAP = 5;
-    private const SECONDS_PER_HALF_DAY = Gregorian.SECONDS_PER_DAY / 2;
-    private const DARKER_YELLOW = 0x333300;
-    private var centerX = null;
-    private var centerY = null;
+    private const ARC_WIDTHS as Array<Number> = [10, 10, 20, 10, 10];
+    private const SUNLIGHT_WIDTH as Number = 10;
+    private const GAP as Number = 5;
+    private const SECONDS_PER_HALF_DAY as Number = Gregorian.SECONDS_PER_DAY / 2;
+    // private const DARKER_YELLOW as Number = Graphics.COLOR_YELLOW;
+    private const DARKER_YELLOW as Number = 0x333300;
+    private var centerX as Number or Null = null;
+    private var centerY as Number or Null = null;
     private var diameters as Array<Number> =  new Array<Number>[5]; // Must match the size of ARC_WIDTHS
-    private var isSleep = false;    
-    private var cachedYear = null;
-    private var yearStart = null;
-    private var yearEnd = null;
-    private var cachedMonth = null;
-    private var monthStart = null;
-    private var monthEnd = null;
-    private var cachedDay = null;
-    private var cachedSunriseInfo = Gregorian.info(Gregorian.moment({:hour => 6, :min => 0, :sec => 0}), Time.FORMAT_SHORT); // Default sunrise time
-    private var cachedSunsetInfo = Gregorian.info(Gregorian.moment({:hour => 18, :min => 0, :sec => 0}), Time.FORMAT_SHORT); // Default sunset time
+    private var isSleep as Boolean = true;    
+    private var cachedYear as Number or Null = null;
+    private var yearStart as Time.Moment or Null = null;
+    private var yearEnd as Time.Moment or Null = null;
+    private var cachedMonth as Number or Null = null;
+    private var monthStart as Time.Moment or Null = null;
+    private var monthEnd as Time.Moment or Null = null;
+    private var cachedDay as Number or Null = null;
+    private var cachedSunriseInfo as Gregorian.Info or Null = null;
+    private var cachedSunsetInfo as Gregorian.Info or Null = null;
 
     function initialize() {
         WatchFace.initialize();
@@ -34,10 +35,13 @@ class ArcsView extends WatchUi.WatchFace {
 
     // Load your resources here
     function onLayout(dc as Dc) as Void {
-            centerX = dc.getWidth() / 2;    
-            centerY = dc.getHeight() / 2;
-            diameters = setDiameters(centerX, ARC_WIDTHS, GAP);
-            dc.setAntiAlias(true); 
+        centerX = dc.getWidth() / 2;    
+        centerY = dc.getHeight() / 2;
+        diameters = setDiameters(centerX, ARC_WIDTHS, GAP);
+        dc.setAntiAlias(true); 
+        // For debugging:
+        // cachedSunsetInfo = Gregorian.info(Gregorian.moment({:hour => 18, :min => 0, :sec => 0}), Time.FORMAT_SHORT);
+        // cachedSunriseInfo = Gregorian.info(Gregorian.moment({:hour => 6, :min => 0, :sec => 0}), Time.FORMAT_SHORT);
     }
 
     function setDiameters(screenHalfWidth as Number, widths as Array<Number>, gap as Number) as Array<Number> {
@@ -79,14 +83,13 @@ class ArcsView extends WatchUi.WatchFace {
         var monthProgress = now.subtract(monthStart).value().toFloat() / monthEnd.subtract(monthStart).value().toFloat();
 
         var clockTime = System.getClockTime();
-        // clockTime.hour = 13;
 
         var halfDayProgress = (clockTime.hour % 12 * Gregorian.SECONDS_PER_HOUR + clockTime.min * Gregorian.SECONDS_PER_MINUTE + clockTime.sec).toFloat() / SECONDS_PER_HALF_DAY.toFloat();
         var isAM = clockTime.hour < 12;
         if (isAM) {
             if (cachedSunriseInfo != null) {
-                var sunrise_progress = (cachedSunriseInfo.hour % 12 * Gregorian.SECONDS_PER_HOUR + cachedSunriseInfo.min * Gregorian.SECONDS_PER_MINUTE + cachedSunriseInfo.sec).toFloat() / SECONDS_PER_HALF_DAY.toFloat();
-                drawProgressArc(dc, centerX, centerY, diameters[2], SUNLIGHT_WIDTH, 0, sunrise_progress, DARKER_YELLOW);
+                var sunriseProgress = (cachedSunriseInfo.hour % 12 * Gregorian.SECONDS_PER_HOUR + cachedSunriseInfo.min * Gregorian.SECONDS_PER_MINUTE + cachedSunriseInfo.sec).toFloat() / SECONDS_PER_HALF_DAY.toFloat();
+                drawProgressArc(dc, centerX, centerY, diameters[2], SUNLIGHT_WIDTH, sunriseProgress, 1, DARKER_YELLOW);
             } 
         } else {
             if (cachedSunsetInfo != null) {
@@ -109,24 +112,24 @@ class ArcsView extends WatchUi.WatchFace {
 
     }
 
-    function updateCachedYear(year) as Void {
-        cachedYear = year;
-        yearStart = Gregorian.moment({:year => year, :month => 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
-        yearEnd = Gregorian.moment({:year => year + 1, :month => 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
+    function updateCachedYear(year as Number) as Void {
+        self.cachedYear = year;
+        self.yearStart = Gregorian.moment({:year => year, :month => 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
+        self.yearEnd = Gregorian.moment({:year => year + 1, :month => 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
     }
 
-    function updateCachedMonth(year, month) as Void {
-        cachedMonth = month;
-        monthStart = Gregorian.moment({:year => year, :month => month, :day => 1, :hour => 0, :min => 0, :sec => 0});
+    function updateCachedMonth(year as Number, month as Number) as Void {
+        self.cachedMonth = month;
+        self.monthStart = Gregorian.moment({:year => year, :month => month, :day => 1, :hour => 0, :min => 0, :sec => 0});
         if (month == 12) {
-            monthEnd = Gregorian.moment({:year => year + 1, :month => 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
+            self.monthEnd = Gregorian.moment({:year => year + 1, :month => 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
         } else {
-            monthEnd = Gregorian.moment({:year => year, :month => month + 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
+            self.monthEnd = Gregorian.moment({:year => year, :month => month + 1, :day => 1, :hour => 0, :min => 0, :sec => 0});
         }
     }
 
-    function updateCachedDay(day) as Void {
-        cachedDay = day;
+    function updateCachedDay(day as Number) as Void {
+        self.cachedDay = day;
 
         //Get the last known location
         var posInfo = Position.getInfo();
@@ -161,7 +164,7 @@ class ArcsView extends WatchUi.WatchFace {
         }
     }
 
-    function drawProgressArc(dc, x, y, radius, width, start, end, color) {
+    function drawProgressArc(dc as Dc, x as Number, y as Number, radius as Number, width as Number, start as Float or Number, end as Float or Number, color as Number) {
         // 90 degrees is 12 o'clock in Garmin's coordinate system
         var startAngle = 90 - (start * 360);
         if (startAngle < 0) {
